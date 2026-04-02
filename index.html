@@ -184,6 +184,7 @@
   <div class="result-btn">
       <a href="./result.html" target="_blank">获奖名单</a>
   </div>
+  <canvas id="myCanvas" class="myCanvas"></canvas>
 </div>
 <div id="root">
   <div id="member" class="member" v-show="showMember">
@@ -282,37 +283,47 @@
             localStorage.setItem('choosed', JSON.stringify(choosed));
             return ret;
         };
-        var canvas = document.createElement('canvas');
-        canvas.id = 'myCanvas';
-        canvas.width = document.body.offsetWidth;
-        canvas.height = document.body.offsetHeight;
-        document.getElementById('main').appendChild(canvas);
-        var _member = [
-          "星野冥一",
-          "Mr.Q",
-        ]
         new Vue({
             el: '#root',
             data: {
                 memberStr: "",
-                member: _member.map((m, index) => ({name: m ,id: index})),
+                member: [],
                 showMember: false,
                 selected: 1,
                 running: false,
                 btns: [
                     5, 4, 3, 2, 1
-                ]
+                ],
+                canvasInit: false
             },
             mounted () {
-                canvas.innerHTML = createHTML(this.member);
-                TagCanvas.Start('myCanvas', '', {
-                    textColour: null,
-                    initial: speed(),
-                    dragControl: 1,
-                    textHeight: 14
-                });
+                this.startWorldCloud();
+            },
+            watch:{
+              member(){
+                this.startWorldCloud();
+              }
             },
             methods: {
+                startWorldCloud:function () {
+                  if (this.member.length < 1) return;
+                  let myCanvas = document.querySelector("#myCanvas");
+                  myCanvas.width = document.body.offsetWidth;
+                  myCanvas.height = document.body.offsetHeight;
+                  myCanvas.innerHTML = createHTML(this.member);
+                  o = {
+                      textColour: null,
+                      initial: speed(),
+                      dragControl: 1,
+                      textHeight: 14,
+                  }
+                  if (!this.canvasInit) {
+                    TagCanvas.Start('myCanvas', '', o);
+                    this.canvasInit = true;
+                  } else {
+                    TagCanvas.Update("myCanvas");
+                  }
+                },
                 reset: function(){
                     if(confirm('确定要重置么？所有之前的抽奖历史将被清除！')){
                         localStorage.clear();
@@ -352,8 +363,6 @@
                 saveMemberFn: function(){
                   this.showMember = false;
                   this.member = this.memberStr.split('\n').filter(function(v){ return v; }).map((name, id) => ({name, id}));
-                  canvas.innerHTML = createHTML(this.member);
-                  TagCanvas.Reload('myCanvas');
                 }
             }
         });
